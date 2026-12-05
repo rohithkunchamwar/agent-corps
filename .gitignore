@@ -1,0 +1,20 @@
+# Python and tooling caches
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Per-machine AI tool installs and BMad runtime (never committed here)
+.claude/
+.agents/
+.cursor/
+.gemini/
+.codex/
+_bmad/
+_bmad-output/

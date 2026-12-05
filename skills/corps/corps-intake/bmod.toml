@@ -1,0 +1,11 @@
+[skill]
+bmod = "bmod-corps"
+source = "github:rohithkunchamwar/agent-corps/skills/corps"
+recommended_skills = [
+  { skill = "bmad-ingest", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+]
+
+[skill.help]
+phase = "anytime"
+when = "Feature or bug sources to cited notes"
+writes = "{output_folder}/corps/features/<slug>/intake/"

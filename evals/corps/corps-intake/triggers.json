@@ -1,0 +1,62 @@
+[
+  {
+    "query": "start intake for this feature: customers want to export invoices as CSV. The kickoff call transcript is in ~/Downloads/export-kickoff.vtt and the spec draft is export-notes.docx",
+    "should_trigger": true
+  },
+  {
+    "query": "here are the transcripts, Word docs and emails for the bulk-approval feature, all in ~/Desktop/bulk-approval/. get them ready for the PM",
+    "should_trigger": true
+  },
+  {
+    "query": "take in this bug report and its logs: support-ticket-4512.eml plus app.log and two screenshots, the checkout page double-charges on retry",
+    "should_trigger": true
+  },
+  {
+    "query": "corps intake for dark-mode, I'll paste what the design lead wrote in Slack below",
+    "should_trigger": true
+  },
+  {
+    "query": "new feature request came in as a Teams meeting export and a pptx deck from sales, convert them and make cited notes in the feature folder before we write the spec",
+    "should_trigger": true
+  },
+  {
+    "query": "I have three more emails about the sso-login feature we already started, add them to its intake",
+    "should_trigger": true
+  },
+  {
+    "query": "before the PM touches this, turn the stakeholder emails and the Zoom transcript about the new approvals workflow into notes, and redact any customer emails or keys in them",
+    "should_trigger": true
+  },
+  {
+    "query": "ingest this: ~/Downloads/weekly-standup.vtt",
+    "should_trigger": false
+  },
+  {
+    "query": "what came out of this meeting? notes are in all-hands-2026-11-30.md",
+    "should_trigger": false
+  },
+  {
+    "query": "write the PRD for the invoice export feature from the intake notes we already have",
+    "should_trigger": false
+  },
+  {
+    "query": "convert this docx to markdown, I just want the text: handbook.docx",
+    "should_trigger": false
+  },
+  {
+    "query": "scan the repo for leaked API keys and secrets before I push",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the bug where checkout double-charges on retry, the stack trace is in app.log",
+    "should_trigger": false
+  },
+  {
+    "query": "design the architecture for the CSV export feature, the spec is approved",
+    "should_trigger": false
+  },
+  {
+    "query": "summarize this slide deck for me in five bullets: q3-review.pptx",
+    "should_trigger": false
+  }
+]

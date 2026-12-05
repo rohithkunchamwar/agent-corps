@@ -1,0 +1,34 @@
+# DO NOT EDIT -- overwritten on every update.
+#
+# Customization surface for corps-intake.
+# Team overrides:     {project-root}/_bmad/custom/corps-intake.toml
+# Personal overrides: {project-root}/_bmad/custom/corps-intake.user.toml
+#
+# Merge rules: scalars override, arrays append, tables merge key by key,
+# arrays of tables merge by `code` or `id`.
+
+[workflow]
+
+# Instructions run after config is loaded, before the persistent facts.
+activation_steps_prepend = []
+
+# Instructions run after activation, before the work begins.
+activation_steps_append = []
+
+# Standing context for the whole run: literal sentences, or `file:` paths and
+# globs under {project-root} whose contents are loaded as facts.
+persistent_facts = []
+
+# Run after the index has been written. A string or an array of strings;
+# empty for none.
+on_complete = ""
+
+# Where each feature's folder lives; intake writes to <features_folder>/<slug>/intake.
+# Override when the team keeps feature work somewhere other than the output folder.
+features_folder = "{output_folder}/corps/features"
+
+# What happens to secrets and personal data found in converted sources before
+# notes are written: "ask" shows the masked findings and asks, "apply" redacts
+# without asking, "off" skips the scan. Set "apply" for unattended pipelines
+# that handle customer material; "off" only when sources are known clean.
+redaction = "ask"
