@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-corps"
+source = "github:rohithkunchamwar/agent-corps/skills/corps"
+scripts = ["scripts/graph_build.py", "scripts/graph_query.py"]
+
+[skill.help]
+phase = "anytime"
+when = "Map a codebase and its house rules into the project profile"
+not_when = "A new project with no code yet and no rules to find"
+writes = "{output_folder}/corps/profile/"

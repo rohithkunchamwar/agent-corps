@@ -6,7 +6,7 @@ It maps the codebase once instead of re-reading it for every feature, reuses wha
 
 Agent Corps is a community module built on [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD). It is not an official BMad product. BMad and BMad Method are trademarks of BMad Code, LLC.
 
-> **Status: early development (v0.1.0).** The first stage, **feature intake** (`corps-intake`), is available now. The rest of the crew is being built in phases; see [Roadmap](#roadmap). The full design is in [plans/agent-corps-plan.md](plans/agent-corps-plan.md).
+> **Status: early development (v0.2.0).** **Project intelligence** (`corps-codebase-intel`) and **feature intake** (`corps-intake`) are available now. The rest of the crew is being built in phases; see [Roadmap](#roadmap). The full design is in [plans/agent-corps-plan.md](plans/agent-corps-plan.md).
 
 ## Contents
 
@@ -46,11 +46,12 @@ flowchart TB
     SRC --> CONV --> SCAN --> ING
   end
 
-  subgraph INTEL["2 · Project intelligence (planned): built once, updated after each merge"]
-    G["Code knowledge graph<br/>(Graphify)"]
+  subgraph INTEL["2 · Project intelligence (available): built once, updated incrementally"]
+    G["Code knowledge graph<br/>(Graphify, parsed locally)"]
+    Q["Graph queries<br/>callers · implementations · affected tests<br/>similar names · hotspots"]
     P["Project profile<br/>feature map · reuse catalog · UI system<br/>patterns · test inventory · hotspots"]
-    HR["House rules<br/>CLAUDE.md · AGENTS.md · Copilot · Cursor<br/>Antigravity · your own skills"]
-    G --> P
+    HR["House rules<br/>CLAUDE.md · AGENTS.md · Copilot · Cursor<br/>Antigravity · your own skills · linters and CI"]
+    G --> Q --> P
   end
 
   subgraph PIPE["3 · Feature pipeline (planned)"]
@@ -80,7 +81,7 @@ flowchart TB
   CM -. after merge .-> G
 
   classDef planned stroke-dasharray: 5 5
-  class G,P,HR,PM,AP,T,A,AR,UX,DEV,REV,QA,CM planned
+  class PM,AP,T,A,AR,UX,DEV,REV,QA,CM planned
 ```
 
 ### Design principles
@@ -96,9 +97,10 @@ flowchart TB
 
 | Skill | What it does |
 |---|---|
+| `corps-codebase-intel` | Studies your project once so later stages don't re-read it. Builds a code graph locally with [Graphify](https://github.com/safishamsi/graphify) (no API key, code never leaves your machine), then writes a short project profile cited to file and line: existing features and how they connect, reusable code and how to extend it, UI system, patterns, test inventory and risky hotspots. Gathers the rules you already wrote for any AI tool (`CLAUDE.md`, `AGENTS.md`, Copilot, Cursor, Antigravity/Gemini, Windsurf, Cline, Junie, Kiro), your own skills and agents, and what your linters, commit rules and CI enforce, and asks you when two of them disagree. Answers "who calls this?", "is there already something like this?" and "which tests cover this?" from the graph. |
 | `corps-intake` | Turns everything you have about a feature or bug into cited notes for the Product Manager. Converts Word (`.docx`, comments and tracked changes included), PowerPoint (`.pptx`, speaker notes included), PDF, Excel/CSV, HTML, email (`.eml` and Outlook `.msg`, attachments included), Teams/Zoom transcripts (`.vtt`, `.srt`), images, plain text and links. Scans for secrets and personal data first. |
 
-After intake, the next step is BMad's Product Manager (`bmad-agent-pm`). Agent Corps' own PM stage replaces it in Phase 3.
+Run `corps-codebase-intel` once per project before the first feature, then again whenever you like: it only redoes what changed. After intake, the next step is BMad's Product Manager (`bmad-agent-pm`). Agent Corps' own PM stage replaces it in Phase 3.
 
 ### How intake works
 
@@ -154,7 +156,7 @@ npx skills add rohithkunchamwar/agent-corps/skills/corps --skill '*'
 
 The Skills CLI asks which AI tool(s) to install into. Pick the one(s) you use.
 
-> To pin a release, add a tag, e.g. `rohithkunchamwar/agent-corps/skills/corps#v0.1.0`.
+> To pin a release, add a tag, e.g. `rohithkunchamwar/agent-corps/skills/corps#v0.2.0`.
 
 **3. Set up your project.** Open your AI tool in the project folder and run:
 
@@ -170,7 +172,43 @@ This creates BMad's runtime folder `_bmad/` (configuration and helper scripts) a
 /bmad status
 ```
 
-You should see `core-tools`, `method` and `corps` (0.1.0) listed. Restart your AI tool if the new skills don't appear.
+You should see `core-tools`, `method` and `corps` (0.2.0) listed. Restart your AI tool if the new skills don't appear.
+
+## Use it: map your project
+
+Run this once in each project, before the first feature:
+
+```text
+/corps-codebase-intel
+```
+
+Or ask in plain words, e.g. *"map this codebase"* or *"what house rules does this project have?"*
+
+What happens:
+1. It builds the code graph with Graphify into `graphify-out/` (a few seconds for about a thousand files) and asks whether to add that folder to `.gitignore`.
+2. It finds every rule file and skill you already have and writes `house-rules.md`, each rule cited to its source. When two of your files disagree (say, Jest in one and Vitest in another), it asks which wins. When one of your own skills overlaps an Agent Corps stage, it asks whether to use yours, Agent Corps', or both. It never edits your files.
+3. It writes the project profile from the graph and a few representative files, and asks you to confirm the feature map.
+
+Run it again later and it refreshes only what changed: profile claims whose cited files changed since the profile's commit, and rule files that changed since the house rules were written.
+
+You can also ask it about the code at any time:
+
+```text
+/corps-codebase-intel who calls formatPrice?
+/corps-codebase-intel is there already a helper for parsing dates?
+/corps-codebase-intel which tests cover src/cart/ ?
+```
+
+```mermaid
+flowchart LR
+  C["Your code"] --> B["graph_build.py<br/>Graphify, incremental"]
+  B --> Q["graph_query.py<br/>stats · communities · hotspots"]
+  R["Your rule files<br/>and skills"] --> H["house_rules_scan.py"]
+  H --> HR["house-rules.md<br/>+ conflicts asked"]
+  Q --> PR["Profile files"]
+  HR --> PR
+  PR --> S["profile_status.py<br/>stamped with the commit"]
+```
 
 ## Use it: feature intake
 
@@ -198,8 +236,18 @@ Run it again with the same slug to add more sources to the same feature later.
 your-project/
 ├── _bmad/                              # BMad runtime (created by /bmad setup)
 │   └── custom/                         # your overrides, e.g. corps-intake.toml
+├── graphify-out/                       # code graph (rebuildable cache; usually git-ignored)
 └── _bmad-output/                       # BMad's output folder (configurable)
     └── corps/
+        ├── profile/                    # project profile, safe to commit
+        │   ├── house-rules.md          # your rules, each cited to its source
+        │   ├── house-rules.personal.md # from your personal global files: NOT committed
+        │   ├── feature-map.md
+        │   ├── reuse-catalog.md
+        │   ├── ui-system.md            # only when the project has a UI
+        │   ├── patterns.md
+        │   ├── test-inventory.md
+        │   └── hotspots.md
         └── features/
             └── saved-carts/
                 └── intake/
@@ -220,8 +268,19 @@ Change settings by asking the `bmad-customize` skill (e.g. *"customize corps-int
 
 | File | Scope |
 |---|---|
-| `_bmad/custom/corps-intake.toml` | Team: commit it so everyone shares it |
-| `_bmad/custom/corps-intake.user.toml` | Personal: keep it out of git |
+| `_bmad/custom/<skill>.toml` | Team: commit it so everyone shares it |
+| `_bmad/custom/<skill>.user.toml` | Personal: keep it out of git |
+
+**`corps-codebase-intel`**
+
+| Setting | Default | Options |
+|---|---|---|
+| `workflow.profile_folder` | `{output_folder}/corps/profile` | any folder path |
+| `workflow.code_root` | `{project-root}` | the folder to map, e.g. one app in a monorepo |
+| `workflow.test_patterns` | `[]` | extra globs marking test files, e.g. `"qa/**"` |
+| `workflow.house_rules_extra` | `[]` | extra files holding team rules, e.g. `"docs/adr/*.md"` |
+
+**`corps-intake`**
 
 | Setting | Default | Options |
 |---|---|---|
@@ -245,7 +304,8 @@ Never edit the `customize.toml` inside the installed skill; updates overwrite it
 
 - **Raw sources stay out of git.** Converted sources and copied originals go into `intake/sources/`, which has its own `.gitignore` (`*`). Only the cited notes and the index are meant to be committed.
 - **Secret and personal-data scan.** Before any note is written, Agent Corps scans for email addresses, phone numbers, credit card numbers (Luhn-checked), AWS keys, API tokens, JWTs and private keys. Findings are shown masked (e.g. `AK***`); full values are never printed. With the default `ask`, you choose which files to redact. When nobody is there to answer (headless runs), it redacts.
-- **Runs locally.** File conversion and scanning run as local scripts. Content only goes to the AI model your tool already uses.
+- **Runs locally.** File conversion, scanning, the code graph and the rule scan run as local scripts; Graphify parses code with tree-sitter and needs no API key. Content only goes to the AI model your tool already uses.
+- **Your personal rules stay personal.** Rules from your global files (such as `~/.claude/CLAUDE.md`) go into `house-rules.personal.md`, which is git-ignored, unless you choose to share them.
 - **No commits without asking.** Agent Corps never commits, pushes or opens pull requests on its own.
 - **Security scanners may flag the skills.** The Skills CLI shows risk ratings during install. Like BMad, Agent Corps runs Python scripts with `uv` and reads text written by others (transcripts, emails), which scanners flag on purpose. Skills run with your AI tool's permissions; review them if in doubt.
 
@@ -254,6 +314,7 @@ Never edit the `customize.toml` inside the installed skill; updates overwrite it
 - Install the same skills for everyone, ideally pinned to the same tag.
 - Commit `_bmad/` configuration and `_bmad/custom/*.toml` (team overrides) so teammates inherit them on `git pull`. Keep `*.user.toml` files personal.
 - Commit the `notes/` and `sources.md` of each feature; never commit `intake/sources/`.
+- Commit the shared profile (`_bmad-output/corps/profile/`) so everyone works from the same map; `house-rules.personal.md` is ignored automatically.
 - Private repositories work: `npx skills add` accepts any Git URL your Git credentials can reach.
 
 ## Update and uninstall
@@ -272,6 +333,7 @@ Then run `/bmad setup` again so `_bmad/` stays in sync. Pinned installs stay on 
 
 | Problem | Fix |
 |---|---|
+| The code graph fails to build | The first run downloads Graphify through `uv`; check your network. Languages Graphify can't parse are skipped, and the profile says what was built without the graph. |
 | `corps-intake` doesn't appear in my AI tool | Restart the tool. Check `/bmad status`. Make sure Agent Corps was installed into the same tool and scope (project or `-g`) as BMad. |
 | "BMad is not set up here" | Run `/bmad setup` in the project folder. |
 | `uv: command not found` | Install uv: <https://docs.astral.sh/uv/getting-started/installation/> |
@@ -286,7 +348,7 @@ Then run `/bmad setup` again so `_bmad/` stays in sync. Pinned installs stay on 
 |---|---|---|
 | 0 | Repository and module setup | ✅ Done |
 | 1 | Feature intake (`corps-intake`) | ✅ Built; live testing in progress |
-| 2 | Project intelligence: code graph, project profile (feature map, reuse catalog, UI system, patterns, test inventory), house rules from all your AI tools | Planned |
+| 2 | Project intelligence (`corps-codebase-intel`): code graph, project profile (feature map, reuse catalog, UI system, patterns, test inventory, hotspots), house rules from all your AI tools | ✅ Built; live testing in progress |
 | 3 | Product Manager: consolidate sources, impact on other features, flows and mockups, bug path, clarifying questions, approval gate | Planned |
 | 4 | Standards pack: architecture, code, testing, security, UI, per-stack | Planned |
 | 5 | Impact and reuse analysis, architect + independent architecture reviewer, UX | Planned |

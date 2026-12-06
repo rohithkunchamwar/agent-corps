@@ -1,6 +1,6 @@
 # Agent Corps — Implementation Plan
 
-Status: draft v7 · Base: BMad Method v7.2.0 (installed as a dependency) · Repo: rohithkunchamwar/agent-corps · Date: 2026-12-05
+Status: draft v8 · Base: BMad Method v7.2.0 (installed as a dependency) · Repo: rohithkunchamwar/agent-corps · Date: 2026-12-06
 
 ## 1. Goal
 
@@ -233,14 +233,16 @@ Touching a hotspot or a high fan-in symbol automatically moves the feature into 
 
 ### 8.1 Knowledge graph (Graphify)
 
-- **Setup:** `corps-codebase-intel` installs and runs Graphify, and registers an incremental update after each merge (git hook or CI).
-- **Query scripts** (`skills/corps/corps-codebase-intel/scripts/`):
-  - `callers.py <symbol>` — who uses this function, class or component, with fan-in.
-  - `implementations.py <interface|base>` — implementations and subclasses.
-  - `affected_tests.py <paths…>` — tests that exercise the changed symbols and their callers.
-  - `similar.py <name|signature>` — likely duplicates of something about to be created.
-  - `hotspots.py` — highest fan-in modules and dependency cycles.
-- The exact Graphify interface gets confirmed in Phase 2; prompts depend only on our script output.
+- **Build:** `graph_build.py` runs `graphify update` (PyPI package `graphifyy`, pinned `>=0.9.127,<0.10` in the script's PEP 723 header, so `uv run` installs it). It parses code locally with tree-sitter, needs no API key, and reuses its cache for unchanged files: about 6 seconds for a 1,000-file repository, and near-instant when little changed. Every run updates it, so no git hook or CI step is needed.
+- **Queries:** `graph_query.py <command>` reads `graphify-out/graph.json` directly (stdlib only, JSON out, under 0.1 seconds). Graphify's own query commands miss tests that reach code indirectly, so Agent Corps uses its own:
+  - `callers NAME` — who uses this function, class, method or file, with fan-in; `--depth` for callers of callers.
+  - `implementations NAME` — subclasses and implementors, with the methods each overrides.
+  - `affected-tests PATH… / --symbol NAME` — tests that reach the changed code through any chain of calls, imports or inheritance, and the changed code no test reaches.
+  - `similar NAME` — existing symbols with a similar name (synonyms folded: get/fetch/load, user/account…), to catch duplicates before creating.
+  - `hotspots` — highest fan-in symbols and files, and file-level import cycles.
+  - `stats`, `communities` — size, languages, and clusters of related code as a starting point for the feature map.
+- `graph_build.py` and `graph_query.py` are declared as module scripts, so later stages call them from `_bmad/corps/scripts/`.
+- Graph contract relied on (pinned by an end-to-end test against real Graphify): node `id`, `label`, `source_file`, `source_location` (`L<n>`; absent for external modules), `_callable_class`; edges in `links` with `source` → `target` and `relation` (`calls`, `imports_from`, `inherits`, `contains`, `method`, …).
 
 ### 8.2 Project Profile
 
@@ -255,13 +257,13 @@ Stored at `{output_folder}/corps/profile/`, stamped with the commit it was built
 | **`test-inventory.md`** | Test frameworks and runners per layer (unit, integration, e2e); where tests live and naming; **shared fixtures, factories, mocks, test utilities and builders to reuse**; how to run each suite; coverage per module (from the project's coverage tool when present); modules with no tests; known flaky or skipped tests; CI test commands. |
 | `hotspots.md` | High fan-in or fragile code needing architect sign-off; cycles. |
 
-Freshness: before relying on a profile claim, re-check it if the cited file changed since the profile's commit (BMad already does this for research docs).
+Freshness: `profile_status.py stamp` records the commit each profile file describes; `profile_status.py check` lists, per file, the cited paths changed (committed or not) or deleted since, so a refresh re-verifies only those claims.
 
 ### 8.3 House rules: the user's existing decisions
 
 Before any agent works on a project, `corps-codebase-intel` finds every instruction file and existing skill the user or team has, so Agent Corps follows decisions already made instead of contradicting them.
 
-**What it looks for** (the exact paths for each tool get confirmed in Phase 2, because tools change them):
+**What it looks for** (confirmed in Phase 2; the full list lives in `house_rules_scan.py`, and teams add their own globs through `workflow.house_rules_extra`):
 
 | Source | Typical locations |
 |---|---|
@@ -271,7 +273,7 @@ Before any agent works on a project, `corps-codebase-intel` finds every instruct
 | Cursor | `.cursor/rules/*.mdc` (with their glob scopes), legacy `.cursorrules` |
 | Google Antigravity / Gemini | `.agent/rules/`, `.agent/workflows/`, `GEMINI.md`, `~/.gemini/GEMINI.md` |
 | Others | Windsurf (`.windsurf/rules/`, `.windsurfrules`), Cline (`.clinerules`), Junie (`.junie/guidelines.md`), Kiro (`.kiro/steering/`), Codex (`AGENTS.md`) |
-| User's own skills and agents | `.claude/skills/`, `~/.claude/skills/`, `.claude/agents/`, `.agents/skills/`, installed plugins, BMad `_bmad/custom/` overrides |
+| User's own skills and agents | `.claude/skills/`, `~/.claude/skills/`, `.claude/agents/`, `.claude/commands/`, `.agents/skills/`, `.github/skills/`, `.github/agents/`, `.cursor/skills/` |
 | Rules enforced by tools | `.editorconfig`, linter and formatter configs (ESLint, Prettier, Ruff, Checkstyle…), `tsconfig` strictness, commitlint, pre-commit hooks, PR and issue templates, `CODEOWNERS`, CI workflows (required checks, test commands) |
 
 **What it produces:** `house-rules.md` in the profile, a consolidated list where every rule cites the file and line it came from, grouped by topic: architecture, libraries allowed or banned, code style, naming, folder structure, testing, security, git and commits, PRs, process. Scoped rules (a Cursor rule for `src/api/**`, a nested `CLAUDE.md`) keep their scope.
@@ -283,8 +285,8 @@ Before any agent works on a project, `corps-codebase-intel` finds every instruct
 - **Conflicts between the user's own files** (e.g. the Copilot instructions say Jest, `CLAUDE.md` says Vitest) are put to the user once, as a question with both citations. The answer is recorded in `house-rules.md`. Agent Corps never edits the user's instruction files without asking.
 - **The user's own skills and agents:** if the user already has, say, their own code-review or test-writing skill, setup lists it and asks whether Agent Corps should use it for that stage instead of, or alongside, its own. Agent Corps doesn't install a second skill that competes for the same trigger without asking.
 - Git and commit rules from these files (Conventional Commits, ticket prefixes, sign-off, no `--no-verify`) feed the commit proposal in section 10.8.
-- **Freshness:** `house-rules.md` stores a hash of every source file and is rebuilt when any of them changes. It's re-checked before each feature, which costs nothing when nothing changed.
-- Personal global files (`~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`) are read locally only. Their rules go in a git-ignored part of the profile unless the user chooses to share them.
+- **Freshness:** `house_rules_scan.py stamp` stores a hash of every source file in `house-rules.md`; `house_rules_scan.py check` reports sources changed, added or removed since, so only those are re-read. It's re-checked before each feature, which costs nothing when nothing changed.
+- Personal global files (`~/.claude/CLAUDE.md`, `~/.gemini/GEMINI.md`) are read locally only. Their rules go in `house-rules.personal.md`, git-ignored, unless the user chooses to share them.
 
 ### 8.4 Greenfield variant
 
@@ -327,7 +329,7 @@ Agents stop at the first rung that works; each lower rung needs the justificatio
 3. Extend through an existing extension point (subclass, implement interface, inject strategy, props/slots, config).
 4. Additive change to shared code (optional parameter or overload with a default that keeps old behavior, new method). Every existing caller must behave identically.
 5. Modify shared behavior: only with every caller covered by tests and the Architecture Reviewer's approval. Prefer deprecating to breaking.
-6. Create new: only when 1–5 don't fit and `similar.py` finds no near-duplicate. It goes where the profile says and gets added to `reuse-catalog.md`.
+6. Create new: only when 1–5 don't fit and `graph_query.py similar` finds no near-duplicate. It goes where the profile says and gets added to `reuse-catalog.md`.
 
 ### 10.3 Architect → Architecture Reviewer
 
@@ -353,7 +355,7 @@ Agents stop at the first rung that works; each lower rung needs the justificatio
 
 A second senior developer who reviews everything the first one wrote. It runs `bmad-code-review` (thorough) with BMad's existing lenses plus four new ones:
 
-- **Reuse & duplication:** did the diff create something the catalog or `similar.py` already offers?
+- **Reuse & duplication:** did the diff create something the catalog or `graph_query.py similar` already offers?
 - **Blast radius:** did any shared signature or behavior change? Are all callers still correct and tested?
 - **Architecture conformance:** dependency rule, boundaries, `patterns.md`, the approved design.
 - **UI conformance:** library components, tokens, accessibility, all states.
@@ -365,7 +367,7 @@ Findings are triaged (BMad already does this) and go back to the Senior Develope
 ### 10.7 Tester (new persona: `corps-agent-tester`, built on `bmad-qa-generate-e2e-tests`)
 
 1. **Traceability check:** every requirement ID in the spec has at least one test; every acceptance criterion maps to a test.
-2. **Regression run:** `affected_tests.py` output, plus tests for every feature listed in `product-impact.md` (all severities), plus the full suite when the lane is L or the change touches a hotspot.
+2. **Regression run:** `graph_query.py affected-tests` output, plus tests for every feature listed in `product-impact.md` (all severities), plus the full suite when the lane is L or the change touches a hotspot.
 3. **Compare to baseline:** no new failures; pre-existing failures listed separately.
 4. **Coverage delta:** changed lines meet the project's coverage target (or a default such as 80%); coverage of touched modules must not drop.
 5. **Integration and e2e tests** for user-facing flows; accessibility checks for UI (e.g. axe) when the project supports them.
@@ -454,9 +456,9 @@ BMad's skills are never copied here; they're dependencies (D3). A BMad checkout 
 
 | Phase | Deliverable | Done when |
 |---|---|---|
-| 0. Repository setup ✅ | Own repo `rohithkunchamwar/agent-corps` (private); README, MIT LICENSE + NOTICE crediting BMad, `AGENTS.md`, `pyproject.toml`, module record `bmod-corps` v0.1.0 | tests, ruff and toolsmith pre-pass pass |
+| 0. Repository setup ✅ | Own repo `rohithkunchamwar/agent-corps` (public); README, MIT LICENSE + NOTICE crediting BMad, `AGENTS.md`, `pyproject.toml`, module record `bmod-corps` v0.1.0 | tests, ruff and toolsmith pre-pass pass |
 | 1. Intake ✅ (built, not yet run with a live AI tool) | `corps-intake`: conversion of docx/pptx/eml/msg/vtt/pdf, privacy defaults, `bmad-ingest` wiring | A real transcript, Word doc, email and deck become cited notes |
-| 2. Codebase intelligence + house rules | Graphify setup, query scripts with tests, profile incl. `feature-map.md`, `test-inventory.md` and `house-rules.md` | Profile generated for one real project and checked by you; a project with planted Cursor, Copilot and `CLAUDE.md` rules (one conflicting) yields a correct `house-rules.md` with the conflict raised |
+| 2. Codebase intelligence + house rules ✅ (built; profile not yet checked on a real project) | Graphify setup, query scripts with tests, profile incl. `feature-map.md`, `test-inventory.md` and `house-rules.md` | Profile generated for one real project and checked by you; a project with planted Cursor, Copilot and `CLAUDE.md` rules (one conflicting) yields a correct `house-rules.md` with the conflict raised |
 | 3. PM consolidation + product impact | `corps-pm-consolidate`, product-mode impact analysis, in-flight work scan, flows and mockups, bug path, John override | Sample sources plus a planted conflict with an existing feature and an in-flight branch produce one spec, a `product-impact.md` that flags both, flows and wireframes, and one batch of questions; a sample bug is reproduced as a failing test |
 | 4. Standards pack | Core sections + 1–2 stack packs | Architect cites sections; leanness check passes |
 | 5. Impact, architecture, UX | Impact analyst, Architecture Reviewer, Winston and Sally overrides | Lane-L sample produces design + approved review |
@@ -475,7 +477,7 @@ Agent Corps ships as a **BMad community module**, the distribution route BMad al
 
 - An AI coding tool that supports skills (Claude Code, Codex, Cursor, Copilot CLI, Antigravity…)
 - `uv`, Node.js 22+, npm and Git (the same as BMad)
-- Optional: Graphify. `corps-setup` offers to install it (`uv tool install graphifyy`). Without it, Agent Corps falls back to targeted search (D6).
+- Graphify needs no manual install: `graph_build.py` declares it inline and `uv run` fetches it on first use. Where that fails (offline, an unsupported language), Agent Corps falls back to targeted search (D6).
 - Conversion libraries (Word, PowerPoint, email) need no manual install: scripts declare them inline (PEP 723) and `uv run` fetches them on first use.
 
 ### 16.2 Install (option A: Skills CLI, works in every supported tool)
@@ -502,7 +504,7 @@ Then, inside the AI tool:
 2. Builds the Graphify graph and the project profile (feature map, reuse catalog, UI system, patterns, test inventory, hotspots), then asks the user to confirm the feature map and owners.
 3. Writes `_bmad/custom/*.toml` overrides so BMad's PM, Architect, UX and Builder follow Agent Corps' rules, without touching BMad's installed files.
 4. Adds the git-ignore entries for raw intake files and personal rules.
-5. Offers the post-merge refresh as a git hook or a CI step.
+5. Needs no post-merge hook: every run updates the graph incrementally and rechecks the profile's freshness.
 6. Lists the user's own skills that overlap with Agent Corps stages and asks which to use.
 
 Then start work:

@@ -1,0 +1,58 @@
+[
+  {
+    "query": "map this codebase so the agents stop re-reading everything for each feature",
+    "should_trigger": true
+  },
+  {
+    "query": "build the project profile for this repo before we start the checkout redesign",
+    "should_trigger": true
+  },
+  {
+    "query": "we merged a big refactor last week, refresh the project profile",
+    "should_trigger": true
+  },
+  {
+    "query": "what house rules does this project have? we've got CLAUDE.md, cursor rules and copilot instructions and I'm not sure they agree",
+    "should_trigger": true
+  },
+  {
+    "query": "corps codebase intel",
+    "should_trigger": true
+  },
+  {
+    "query": "before I add a date formatter, is there already something like it in this codebase, and who calls the existing ones?",
+    "should_trigger": true
+  },
+  {
+    "query": "which tests cover src/cart/ if I change the pricing helpers?",
+    "should_trigger": true
+  },
+  {
+    "query": "write a CLAUDE.md for this repo",
+    "should_trigger": false
+  },
+  {
+    "query": "start intake for the CSV export feature, the transcripts are in ~/Downloads",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the failing test in tests/test_cart.py",
+    "should_trigger": false
+  },
+  {
+    "query": "draw me an architecture diagram of a typical microservices system",
+    "should_trigger": false
+  },
+  {
+    "query": "add a cursor rule that bans default exports",
+    "should_trigger": false
+  },
+  {
+    "query": "review this pull request",
+    "should_trigger": false
+  },
+  {
+    "query": "install graphify for me",
+    "should_trigger": false
+  }
+]

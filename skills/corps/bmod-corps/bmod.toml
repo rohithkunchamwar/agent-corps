@@ -1,8 +1,8 @@
 [bmod]
 code = "corps"
-version = "0.1.0"
+version = "0.2.0"
 update_source = "github:rohithkunchamwar/agent-corps/skills/corps"
-skills = ["corps-intake"]
+skills = ["corps-codebase-intel", "corps-intake"]
 required_skills = [
   { skill = "bmad", version = "7.0.0", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
   { skill = "bmad-ingest", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
@@ -12,5 +12,5 @@ pre_install_message = ""
 post_install_message = '''
 Agent Corps is ready: a feature crew, built on BMad Method, that takes each feature from raw requests to tested code.
 
-Next step: run `corps-intake` with whatever describes the feature (typed notes, transcripts, Word documents, emails, slides) to turn it into cited notes.
+Next steps: run `corps-codebase-intel` once to map the codebase and your existing AI and tooling rules into a project profile, then `corps-intake` with whatever describes the feature (typed notes, transcripts, Word documents, emails, slides) to turn it into cited notes.
 '''
