@@ -154,7 +154,7 @@ npx skills add rohithkunchamwar/agent-corps/skills/corps --skill '*'
 
 The Skills CLI asks which AI tool(s) to install into. Pick the one(s) you use.
 
-> The repository is currently private. Until it's public, this step works only for accounts that have access to it, with Git signed in to GitHub. To pin a release, add a tag, e.g. `rohithkunchamwar/agent-corps/skills/corps#v0.1.0`.
+> To pin a release, add a tag, e.g. `rohithkunchamwar/agent-corps/skills/corps#v0.1.0`.
 
 **3. Set up your project.** Open your AI tool in the project folder and run:
 
@@ -278,7 +278,7 @@ Then run `/bmad setup` again so `_bmad/` stays in sync. Pinned installs stay on 
 | A source is listed as failed | The type isn't supported (e.g. `.zip`, `.doc`, `.ppt`). Save it as `.docx`, `.pptx`, `.pdf` or text and run intake again with the same slug. |
 | Conversion is slow the first time | `uv` is downloading the converter libraries once. Later runs reuse them. |
 | A scanned PDF converts to little or no text | Text extraction doesn't do OCR. Provide a text version or paste the content. |
-| Install fails with "repository not found" | The repo is private: ask for access and make sure Git is signed in to GitHub. |
+| Install fails with "repository not found" | Check the path is exactly `rohithkunchamwar/agent-corps/skills/corps`, and that you can reach github.com from your network. |
 
 ## Roadmap
 
