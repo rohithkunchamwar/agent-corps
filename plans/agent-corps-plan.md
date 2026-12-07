@@ -1,6 +1,6 @@
 # Agent Corps — Implementation Plan
 
-Status: draft v8 · Base: BMad Method v7.2.0 (installed as a dependency) · Repo: rohithkunchamwar/agent-corps · Date: 2026-12-06
+Status: draft v9 · Base: BMad Method v7.2.0 (installed as a dependency) · Repo: rohithkunchamwar/agent-corps · Date: 2026-12-06
 
 ## 1. Goal
 
@@ -103,7 +103,15 @@ Transcripts and emails often contain names, customer data and internal discussio
 
 ## 6. Stage 1 — Product Manager: consolidate and clarify
 
-Uses `bmad-agent-pm` (John) through an override, plus a new `corps-pm-consolidate` workflow that John runs.
+Built as `corps-pm-consolidate`, a workflow skill with its own PM stance; teams that want John (`bmad-agent-pm`) to offer it can add a `[[agent.menu]]` item through `bmad-customize`. It writes the package to `<features_folder>/<slug>/pm/`:
+
+| File | Written by |
+|---|---|
+| `product-impact.md` (frontmatter `touchpoints`, `features` for other features' scans), `flows.md` (`status`, `ui`), `mockups/*.html`, `decisions.md` (`## Q-n` sections with `- **Status:**`, `**Blocks:**` … lines), `one-pager.md` | the PM, from `assets/template-*.md` |
+| `spec.md` | `bmad-facilitate` with BMad's `prd-epic` template (feature) or Agent Corps' `bug-report` template (bug, shipped in `bmod-corps/doc-templates/` so John can offer it too), mode `fast` |
+| `approval-request.md`, `approval.md` | `pm_gate.py` |
+
+Deterministic parts are scripts: `inflight_scan.py` (other features with overlapping `touchpoints`, unmerged branches with overlapping changed files, open PRs via `gh`) and `pm_gate.py` (`ready`: the Definition of Ready below; `request`: freeze the package under a SHA-256 hash; `record`: approved / changes / parked / rejected, `approved` only on an unchanged package; `status`: `stale` once anything changes after approval). Code questions go to `corps-codebase-intel`.
 
 1. **Consolidate** all intake notes into one picture: problem, users, goals, scope, non-goals, requirements, constraints, acceptance signals. Every item keeps its source citation (D8).
 2. **Detect conflicts and gaps across sources.** For example, the email says "admin only", the call says "all users"; or the slides mention an export that nobody specified. Each conflict lists both sources, their dates and the proposed resolution (the latest decision by the accountable person wins unless told otherwise).
@@ -112,7 +120,7 @@ Uses `bmad-agent-pm` (John) through an override, plus a new `corps-pm-consolidat
 5. **Draw the flows and mockups** (section 6.2) so the requester can see and confirm what's being asked for before any design or code starts.
 6. **Check non-functional requirements** so they get asked about up front: performance, security and permissions, privacy/PII, accessibility, audit and logging, i18n, data migration, backward compatibility, rollout and feature flags, analytics.
 7. **Ask clarifying questions in one batch, not one at a time.** This includes every impact and conflict that needs a decision. Each question is numbered and states why it matters, the options, the PM's recommendation, whether it **blocks** progress, and **who should answer** (the requester, or the owner of an affected feature). Answers are recorded in `decisions.md` with who decided and when. A follow-up round happens only if answers open new gaps.
-8. **Write the spec:** `prd-epic` (or a lighter `spec-lite` for small changes, or a `bug-report` for bugs, section 6.3) with requirement IDs, acceptance criteria (EARS, as BMad already uses), non-goals, the accepted impacts on other features, links to the approved flows and mockups, and open-but-non-blocking questions.
+8. **Write the spec:** `prd-epic` (or a `bug-report` for bugs, section 6.3; a lighter spec for lane S arrives with triage in Phase 7) with requirement IDs, acceptance criteria (EARS, as BMad already uses), non-goals, the accepted impacts on other features, links to the approved flows and mockups, and open-but-non-blocking questions.
 9. **Readiness gate (Definition of Ready):** no blocking questions open; every requirement cited and testable; NFRs addressed or explicitly out of scope; **every high-severity impact on another feature accepted by that feature's owner, or designed around**; flows (and mockups, for UI work) confirmed by the requester; for bugs, reproduced or explicitly marked not reproducible. Then the mandatory user approval (section 6.4).
 10. **Stakeholder summary:** a one-page plain-language summary the requester can approve or share. It includes "what else this changes for users" and embeds the main flow and mockups.
 
@@ -209,7 +217,7 @@ Once the readiness gate passes, the PM presents the **approval package**:
 The user then chooses:
 - **Approve:** the package is frozen. `approval.md` records who approved, when, and a content hash of the approved files. Only now does the feature go to triage and the architect.
 - **Request changes:** the PM revises and presents again. Every round is recorded.
-- **Reject or park:** the feature stops, and `state.json` records why.
+- **Reject or park:** the feature stops, and `approval.md` records why (`state.json` adds the stage in Phase 7).
 
 Rules:
 - Silence, "looks fine" in passing, or approval of a *different* version doesn't count. The approval must be explicit and must match the current hash.
@@ -389,7 +397,7 @@ Every feature gets a folder `{output_folder}/corps/features/<slug>/` holding the
 | Stage | Writes | Ready when |
 |---|---|---|
 | Intake | `intake/*.md`, `sources.md` | every source converted, ingested and reviewed |
-| PM | `spec.md` or `bug-report.md`, `product-impact.md`, `flows.md`, `mockups/`, `decisions.md`, `summary.md` | no blocking questions; every requirement cited and testable; high-severity impacts accepted by their owners or designed around; flows and mockups confirmed; bugs reproduced or marked not reproducible |
+| PM | `spec.md` (a `prd-epic` or `bug-report`), `product-impact.md`, `flows.md`, `mockups/`, `decisions.md`, `one-pager.md` | no blocking questions; every requirement cited and testable; high-severity impacts accepted by their owners or designed around; flows and mockups confirmed; bugs reproduced or marked not reproducible |
 | Triage + Impact | `triage.md`, `feature-context.md` | lane chosen; blast radius and tests listed |
 | Architect + Reviewer | `design.md`, ADRs, `arch-review.md` | reviewer approved |
 | UX | `ux.md` (+ mockups) | every screen uses library components or justifies new ones |
@@ -459,7 +467,7 @@ BMad's skills are never copied here; they're dependencies (D3). A BMad checkout 
 | 0. Repository setup ✅ | Own repo `rohithkunchamwar/agent-corps` (public); README, MIT LICENSE + NOTICE crediting BMad, `AGENTS.md`, `pyproject.toml`, module record `bmod-corps` v0.1.0 | tests, ruff and toolsmith pre-pass pass |
 | 1. Intake ✅ (built, not yet run with a live AI tool) | `corps-intake`: conversion of docx/pptx/eml/msg/vtt/pdf, privacy defaults, `bmad-ingest` wiring | A real transcript, Word doc, email and deck become cited notes |
 | 2. Codebase intelligence + house rules ✅ (built; profile not yet checked on a real project) | Graphify setup, query scripts with tests, profile incl. `feature-map.md`, `test-inventory.md` and `house-rules.md` | Profile generated for one real project and checked by you; a project with planted Cursor, Copilot and `CLAUDE.md` rules (one conflicting) yields a correct `house-rules.md` with the conflict raised |
-| 3. PM consolidation + product impact | `corps-pm-consolidate`, product-mode impact analysis, in-flight work scan, flows and mockups, bug path, John override | Sample sources plus a planted conflict with an existing feature and an in-flight branch produce one spec, a `product-impact.md` that flags both, flows and wireframes, and one batch of questions; a sample bug is reproduced as a failing test |
+| 3. PM consolidation + product impact ✅ (built; not yet run with a live requester) | `corps-pm-consolidate`, product-mode impact analysis, in-flight work scan, flows and mockups, bug path, John override | Sample sources plus a planted conflict with an existing feature and an in-flight branch produce one spec, a `product-impact.md` that flags both, flows and wireframes, and one batch of questions; a sample bug is reproduced as a failing test |
 | 4. Standards pack | Core sections + 1–2 stack packs | Architect cites sections; leanness check passes |
 | 5. Impact, architecture, UX | Impact analyst, Architecture Reviewer, Winston and Sally overrides | Lane-L sample produces design + approved review |
 | 6. Dev, review, test | Senior Developer override, Code Reviewer + lenses, Tester | Catches planted duplicate, breaking change, UI-token violation and missing test |

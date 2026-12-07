@@ -105,7 +105,9 @@ def test_unstamped_or_unknown_commit_is_stale(capsys, repo):
     write(repo, "profile/patterns.md", "---\ntitle: Patterns\ncommit: deadbeef\n---\nUses `src/app/base.py`.\n")
     files = {f["file"]: f for f in run(capsys, repo, "check", str(repo / "profile"))["files"]}
     assert files["patterns.md"]["commit_known"] is False and files["patterns.md"]["stale"] is True
+    assert files["patterns.md"]["changed"] == ["src/app/base.py"]
     assert files["reuse-catalog.md"]["commit"] is None and files["reuse-catalog.md"]["stale"] is True
+    assert files["reuse-catalog.md"]["changed"] == ["src/app/base.py", "package.json", "src/ui/", "src/app/client.ts"]
 
 
 def test_stamp_file_without_frontmatter(capsys, repo):

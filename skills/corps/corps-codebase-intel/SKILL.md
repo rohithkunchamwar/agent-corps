@@ -20,7 +20,7 @@ Run headless when the caller says so or no person is present: ask nothing, and r
 
 ## Route
 
-- **Question about the code** ("who calls X", "is there already something like Y", "which tests cover Z"): answer from `uv run "{skill-root}/scripts/graph_query.py" --graph "{workflow.code_root}/graphify-out/graph.json" <command>`, its `--help` listing the commands, after updating the graph as below. Then stop.
+- **Question about the code** ("who calls X", "is there already something like Y", "which tests cover Z"): answer from `uv run "{skill-root}/scripts/graph_query.py" --graph "{workflow.code_root}/graphify-out/graph.json" <command>`, its `--help` listing the commands, after updating the graph as below. With several questions, run a query for each and answer each with its matches cited as `path:line`. Then stop.
 - **No profile at `{profile}`, or the user asks for a rebuild**: update the graph, then build the house rules and the profile.
 - **A profile exists**: update the graph, then refresh.
 

@@ -1,7 +1,7 @@
 [skill]
 bmod = "bmod-corps"
 source = "github:rohithkunchamwar/agent-corps/skills/corps"
-scripts = ["scripts/graph_build.py", "scripts/graph_query.py"]
+scripts = ["scripts/graph_build.py", "scripts/graph_query.py", "scripts/profile_status.py", "scripts/frontmatter.py"]
 
 [skill.help]
 phase = "anytime"

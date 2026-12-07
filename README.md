@@ -6,7 +6,7 @@ It maps the codebase once instead of re-reading it for every feature, reuses wha
 
 Agent Corps is a community module built on [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD). It is not an official BMad product. BMad and BMad Method are trademarks of BMad Code, LLC.
 
-> **Status: early development (v0.2.0).** **Project intelligence** (`corps-codebase-intel`) and **feature intake** (`corps-intake`) are available now. The rest of the crew is being built in phases; see [Roadmap](#roadmap). The full design is in [plans/agent-corps-plan.md](plans/agent-corps-plan.md).
+> **Status: early development (v0.3.0).** **Project intelligence** (`corps-codebase-intel`), **feature intake** (`corps-intake`) and the **Product Manager** stage (`corps-pm-consolidate`) are available now. The rest of the crew is being built in phases; see [Roadmap](#roadmap). The full design is in [plans/agent-corps-plan.md](plans/agent-corps-plan.md).
 
 ## Contents
 
@@ -54,7 +54,7 @@ flowchart TB
     G --> Q --> P
   end
 
-  subgraph PIPE["3 · Feature pipeline (planned)"]
+  subgraph PIPE["3 · Feature pipeline (PM and approval available; the rest planned)"]
     PM["Product Manager<br/>consolidate · conflicts with other features<br/>flows + mockups · clarifying questions"]
     AP{"Your approval"}
     T["Triage<br/>small · UI · cross-cutting"]
@@ -81,7 +81,7 @@ flowchart TB
   CM -. after merge .-> G
 
   classDef planned stroke-dasharray: 5 5
-  class PM,AP,T,A,AR,UX,DEV,REV,QA,CM planned
+  class T,A,AR,UX,DEV,REV,QA,CM planned
 ```
 
 ### Design principles
@@ -98,9 +98,10 @@ flowchart TB
 | Skill | What it does |
 |---|---|
 | `corps-codebase-intel` | Studies your project once so later stages don't re-read it. Builds a code graph locally with [Graphify](https://github.com/safishamsi/graphify) (no API key, code never leaves your machine), then writes a short project profile cited to file and line: existing features and how they connect, reusable code and how to extend it, UI system, patterns, test inventory and risky hotspots. Gathers the rules you already wrote for any AI tool (`CLAUDE.md`, `AGENTS.md`, Copilot, Cursor, Antigravity/Gemini, Windsurf, Cline, Junie, Kiro), your own skills and agents, and what your linters, commit rules and CI enforce, and asks you when two of them disagree. Answers "who calls this?", "is there already something like this?" and "which tests cover this?" from the graph. |
+| `corps-pm-consolidate` | The Product Manager. Reads the intake notes and the project profile, raises conflicts between sources, checks what else in the product the feature affects (business rules, shared data, screens, permissions, APIs, notifications, reports, existing data, other unfinished features, branches and pull requests on the same code), draws flows and low-fidelity mockups, asks all its questions in one batch, writes the spec with BMad's epic template (or a bug report for bugs, with a reproduction), and stops for your approval. |
 | `corps-intake` | Turns everything you have about a feature or bug into cited notes for the Product Manager. Converts Word (`.docx`, comments and tracked changes included), PowerPoint (`.pptx`, speaker notes included), PDF, Excel/CSV, HTML, email (`.eml` and Outlook `.msg`, attachments included), Teams/Zoom transcripts (`.vtt`, `.srt`), images, plain text and links. Scans for secrets and personal data first. |
 
-Run `corps-codebase-intel` once per project before the first feature, then again whenever you like: it only redoes what changed. After intake, the next step is BMad's Product Manager (`bmad-agent-pm`). Agent Corps' own PM stage replaces it in Phase 3.
+Run `corps-codebase-intel` once per project before the first feature, then again whenever you like: it only redoes what changed. Each feature then goes through `corps-intake` and `corps-pm-consolidate`. After your approval, the next step is BMad's Architect (`bmad-agent-architect`) until Agent Corps' own architecture stage arrives in Phase 5.
 
 ### How intake works
 
@@ -156,7 +157,7 @@ npx skills add rohithkunchamwar/agent-corps/skills/corps --skill '*'
 
 The Skills CLI asks which AI tool(s) to install into. Pick the one(s) you use.
 
-> To pin a release, add a tag, e.g. `rohithkunchamwar/agent-corps/skills/corps#v0.2.0`.
+> To pin a release, add a tag, e.g. `rohithkunchamwar/agent-corps/skills/corps#v0.3.0`.
 
 **3. Set up your project.** Open your AI tool in the project folder and run:
 
@@ -172,7 +173,7 @@ This creates BMad's runtime folder `_bmad/` (configuration and helper scripts) a
 /bmad status
 ```
 
-You should see `core-tools`, `method` and `corps` (0.2.0) listed. Restart your AI tool if the new skills don't appear.
+You should see `core-tools`, `method` and `corps` (0.3.0) listed. Restart your AI tool if the new skills don't appear.
 
 ## Use it: map your project
 
@@ -230,6 +231,41 @@ What happens:
 
 Run it again with the same slug to add more sources to the same feature later.
 
+## Use it: the Product Manager
+
+After intake, run:
+
+```text
+/corps-pm-consolidate saved-carts
+```
+
+Or ask: *"write the spec for this feature"*, *"what does this feature affect?"*, *"triage this bug report"*.
+
+What happens:
+1. It reads every intake note and lists where the sources disagree (say, the email says VIP customers only and the call says everyone), with both citations.
+2. It checks the feature map and the code graph: does something already do part of this? Which features share the rules, data, screens or APIs it touches? Is someone else's branch or pull request changing the same code right now? Each finding goes into `product-impact.md` with its evidence, severity and owner.
+3. It draws the flows (Mermaid) and, for screen changes, low-fidelity HTML wireframes named after your real components.
+4. It asks all its questions at once, each with why it matters, the options, its recommendation, whether it blocks, and who should answer (you, or the owner of an affected feature).
+5. It writes the spec with BMad's epic template, and a one-page summary.
+6. When nothing blocks, it freezes the package under a fingerprint and asks you to approve, request changes, park or reject it. Only an explicit approval of that exact version counts; if the package changes afterwards, it needs approving again.
+
+For a bug it writes a bug report instead: steps, expected versus actual (the expectation cited), whether it's a regression, other features that may share it, a likely cause, and a reproduction, usually a new failing test the fix must make pass. A "bug" whose expected behavior nothing backs is treated as a feature request.
+
+```mermaid
+flowchart LR
+  N["Intake notes"] --> C["Consolidate<br/>source conflicts"]
+  PR["Project profile<br/>+ code graph"] --> I
+  C --> I["product-impact.md<br/>+ inflight_scan.py"]
+  I --> F["flows.md<br/>mockups/"]
+  F --> Q["decisions.md<br/>one batch of questions"]
+  Q --> S["spec.md<br/>bmad-facilitate"]
+  S --> G{"pm_gate.py ready"}
+  G -- blockers --> Q
+  G -- ready --> A{"Your approval<br/>hash-checked"}
+  A -- changes --> Q
+  A -- approved --> AR["Architect"]
+```
+
 ## What gets created in your project
 
 ```text
@@ -250,6 +286,15 @@ your-project/
         │   └── hotspots.md
         └── features/
             └── saved-carts/
+                ├── pm/                 # the product package, safe to commit
+                │   ├── product-impact.md
+                │   ├── flows.md
+                │   ├── mockups/        # HTML wireframes, for UI work
+                │   ├── decisions.md
+                │   ├── spec.md
+                │   ├── one-pager.md
+                │   ├── approval-request.md
+                │   └── approval.md
                 └── intake/
                     ├── sources/        # NOT committed (has its own .gitignore)
                     │   ├── originals/  # copies of files from outside the project, pasted text
@@ -280,6 +325,15 @@ Change settings by asking the `bmad-customize` skill (e.g. *"customize corps-int
 | `workflow.test_patterns` | `[]` | extra globs marking test files, e.g. `"qa/**"` |
 | `workflow.house_rules_extra` | `[]` | extra files holding team rules, e.g. `"docs/adr/*.md"` |
 
+**`corps-pm-consolidate`**
+
+| Setting | Default | Options |
+|---|---|---|
+| `workflow.features_folder` | `{output_folder}/corps/features` | must match `corps-intake`'s |
+| `workflow.profile_folder` | `{output_folder}/corps/profile` | must match `corps-codebase-intel`'s |
+
+To let BMad's PM (John) offer this stage from his menu, ask `bmad-customize` to add a menu item to `bmad-agent-pm` that runs the `corps-pm-consolidate` skill.
+
 **`corps-intake`**
 
 | Setting | Default | Options |
@@ -306,6 +360,7 @@ Never edit the `customize.toml` inside the installed skill; updates overwrite it
 - **Secret and personal-data scan.** Before any note is written, Agent Corps scans for email addresses, phone numbers, credit card numbers (Luhn-checked), AWS keys, API tokens, JWTs and private keys. Findings are shown masked (e.g. `AK***`); full values are never printed. With the default `ask`, you choose which files to redact. When nobody is there to answer (headless runs), it redacts.
 - **Runs locally.** File conversion, scanning, the code graph and the rule scan run as local scripts; Graphify parses code with tree-sitter and needs no API key. Content only goes to the AI model your tool already uses.
 - **Your personal rules stay personal.** Rules from your global files (such as `~/.claude/CLAUDE.md`) go into `house-rules.personal.md`, which is git-ignored, unless you choose to share them.
+- **Nothing is designed without your approval.** The approval step can't be switched off, and approval is tied to the exact version you saw.
 - **No commits without asking.** Agent Corps never commits, pushes or opens pull requests on its own.
 - **Security scanners may flag the skills.** The Skills CLI shows risk ratings during install. Like BMad, Agent Corps runs Python scripts with `uv` and reads text written by others (transcripts, emails), which scanners flag on purpose. Skills run with your AI tool's permissions; review them if in doubt.
 
@@ -349,7 +404,7 @@ Then run `/bmad setup` again so `_bmad/` stays in sync. Pinned installs stay on 
 | 0 | Repository and module setup | ✅ Done |
 | 1 | Feature intake (`corps-intake`) | ✅ Built; live testing in progress |
 | 2 | Project intelligence (`corps-codebase-intel`): code graph, project profile (feature map, reuse catalog, UI system, patterns, test inventory, hotspots), house rules from all your AI tools | ✅ Built; live testing in progress |
-| 3 | Product Manager: consolidate sources, impact on other features, flows and mockups, bug path, clarifying questions, approval gate | Planned |
+| 3 | Product Manager (`corps-pm-consolidate`): consolidate sources, impact on other features, in-flight work, flows and mockups, bug path, clarifying questions, approval gate | ✅ Built; live testing in progress |
 | 4 | Standards pack: architecture, code, testing, security, UI, per-stack | Planned |
 | 5 | Impact and reuse analysis, architect + independent architecture reviewer, UX | Planned |
 | 6 | Senior developer, senior code reviewer, tester (baseline, regression, coverage) | Planned |

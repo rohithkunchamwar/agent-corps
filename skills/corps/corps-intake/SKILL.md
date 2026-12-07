@@ -51,8 +51,8 @@ Intake is done when every converted file has a note in `{intake}/notes/` and `{i
 
 ## Finish
 
-Tell the user the paths of `{intake}/sources.md` and the notes, which sources failed or were redacted, and how many items sit under `## Unclear in the source` across the notes, since the PM will need answers to those. The next step is the Product Manager: offer to invoke the `bmad-agent-pm` skill with `{intake}` to consolidate the notes and ask the clarifying questions. Then run `{workflow.on_complete}`.
+Tell the user the paths of `{intake}/sources.md` and the notes, which sources failed or were redacted, and how many items sit under `## Unclear in the source` across the notes, since the PM will need answers to those. The next step is the Product Manager: offer to invoke the `corps-pm-consolidate` skill with the slug to consolidate the notes and ask the clarifying questions. Then run `{workflow.on_complete}`.
 
-A headless run ends with one JSON object holding `feature` (the slug), `intake`, `index`, `notes` (paths), `failed`, `redacted` (files), `unclear` (the count) and `next` (`bmad-agent-pm`).
+A headless run ends with one JSON object holding `feature` (the slug), `intake`, `index`, `notes` (paths), `failed`, `redacted` (files), `unclear` (the count) and `next` (`corps-pm-consolidate`).
 
 To change where feature folders go or how redaction behaves, invoke the `bmad-customize` skill naming `workflow.features_folder` or `workflow.redaction`.

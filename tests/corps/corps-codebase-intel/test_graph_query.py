@@ -283,6 +283,18 @@ def test_communities(capsys, graph_file):
     assert "src/app/base.py" in first["files"]
 
 
+def test_docs_are_left_out_unless_asked(capsys, tmp_path):
+    data = sample()
+    data["nodes"].append(node("fm", "Promotions", "_bmad-output/corps/profile/feature-map.md", 5))
+    data["links"].append(edge("fm", "format_name", "references", 5))
+    path = tmp_path / "g.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    plain = run(capsys, path, "callers", "format_name")["matches"][0]
+    assert all(not c["file"] or not c["file"].endswith(".md") for c in plain["callers"])
+    docs = run(capsys, path, "--include-docs", "callers", "format_name")["matches"][0]
+    assert any(c["file"] == "_bmad-output/corps/profile/feature-map.md" for c in docs["callers"])
+
+
 def test_missing_and_invalid_graph_exit_non_zero(tmp_path):
     with pytest.raises(SystemExit) as missing:
         gq.main(["--graph", str(tmp_path / "none.json"), "stats"])

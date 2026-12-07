@@ -1,0 +1,18 @@
+[skill]
+bmod = "bmod-corps"
+source = "github:rohithkunchamwar/agent-corps/skills/corps"
+required_skills = [
+  { skill = "bmad-facilitate", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+]
+recommended_skills = [
+  "corps-intake",
+  "corps-codebase-intel",
+  { skill = "bmad-agent-architect", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+]
+
+[skill.help]
+phase = "plan"
+when = "Intake notes to an approved spec, impacts, flows and mockups"
+not_when = "A settled spec or story ticket (bmad-agent-po, bmad-build)"
+writes = "{output_folder}/corps/features/<slug>/pm/"
+after = ["corps-intake"]

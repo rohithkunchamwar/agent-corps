@@ -9,7 +9,7 @@ Commands:
   stamp FILE...      set `commit` (HEAD) and `built` (today) in each file's frontmatter
   check DIR          for each Markdown file in DIR: its commit, how many commits HEAD is ahead, and which of
                      the paths it cites (in backticks or Markdown links) changed or disappeared since that
-                     commit, uncommitted edits included
+                     commit, uncommitted edits included; a file with no known commit lists every cited path
 
 A cited path counts when it holds a slash or names a file at the root; placeholders holding `<`, `{` or
 `*`, and paths into `graphify-out/` (rebuilt every run), are skipped. Output is JSON on stdout; a folder that is not a git repository is an error.
@@ -76,11 +76,13 @@ def check_file(file: Path, root: Path) -> dict:
     cited = citations(body, root)
     result = {"file": file.name, "commit": commit or None, "citations": len(cited)}
     changed = changed_since(root, commit) if commit else None
+    missing = [c for c in cited if not (root / c).exists()]
     if changed is None:
-        result |= {"commit_known": False, "stale": True, "changed": [], "missing": []}
+        # Without a known commit nothing can be compared, so every cited path needs re-reading.
+        existing = [c for c in cited if c not in missing]
+        result |= {"commit_known": False, "stale": True, "changed": existing, "missing": missing}
         return result
     behind = git(root, "rev-list", "--count", f"{commit}..HEAD")
-    missing = [c for c in cited if not (root / c).exists()]
     stale_cites = [c for c in cited if c not in missing and touched(c, changed)]
     result |= {
         "commit_known": True,

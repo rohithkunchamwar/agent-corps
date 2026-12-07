@@ -2,7 +2,7 @@
 title: "Feature Intake with corps-intake"
 when: "Intake folder, sources, redaction"
 tags: [corps, intake, feature, bug, redaction]
-related: [bmad-ingest/ingest, bmad-agent-pm/pm]
+related: [bmad-ingest/ingest, corps-pm-consolidate/pm-consolidate]
 ---
 
 # Feature Intake with corps-intake
@@ -32,4 +32,4 @@ Change these through `bmad-customize`:
 
 ## What comes next
 
-The Product Manager (`bmad-agent-pm`) reads the intake notes, consolidates them into one spec, and asks the clarifying questions, starting with the items listed under `Unclear in the source`.
+The Product Manager stage (`corps-pm-consolidate`) reads the intake notes, consolidates them into one spec, checks what else in the product it affects, and asks the clarifying questions, starting with the items listed under `Unclear in the source`.

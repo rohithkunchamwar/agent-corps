@@ -16,6 +16,8 @@ Commands:
 
 NAME is a symbol name (`format_name`), `Class.method`, `path/to/file.py:NAME`, a file path, or a node id.
 A NAME that matches nothing returns an empty `matches` list; only an unreadable graph is an error.
+Graphify also maps Markdown and config files; they are left out unless --include-docs is given, so a
+document that mentions a function never shows up as its caller.
 """
 
 from __future__ import annotations
@@ -39,6 +41,7 @@ USE = {
     "re_exports",
     "requires",
 }
+NOT_CODE = {".md", ".mdx", ".markdown", ".txt", ".rst", ".adoc", ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg"}
 IMPORT = {"imports", "imports_from", "dynamic_import", "re_exports", "requires"}
 INHERIT = {"inherits", "extends", "implements", "mixes_in", "embeds"}
 MEMBER = {"contains", "method", "defines"}
@@ -113,9 +116,13 @@ def line_of(location: str | None) -> int | None:
 
 
 class Graph:
-    def __init__(self, data: dict, test_patterns: tuple[str, ...]):
+    def __init__(self, data: dict, test_patterns: tuple[str, ...], include_docs: bool = True):
         self.meta = data.get("graph") or {}
-        self.nodes: dict[str, dict] = {node["id"]: node for node in data.get("nodes", [])}
+        self.nodes: dict[str, dict] = {
+            node["id"]: node
+            for node in data.get("nodes", [])
+            if include_docs or PurePosixPath(node.get("source_file") or "").suffix.lower() not in NOT_CODE
+        }
         self.edges: list[dict] = [
             e
             for e in data.get("links", data.get("edges", []))
@@ -554,6 +561,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="extra glob marking test files (repeatable), added to the built-in patterns",
     )
+    parser.add_argument(
+        "--include-docs",
+        action="store_true",
+        help="keep Markdown and config files Graphify mapped (left out by default)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add(name: str, func, help_text: str) -> argparse.ArgumentParser:
@@ -585,7 +597,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def load_graph(path: Path, extra_patterns: list[str]) -> Graph:
+def load_graph(path: Path, extra_patterns: list[str], include_docs: bool = False) -> Graph:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -594,7 +606,7 @@ def load_graph(path: Path, extra_patterns: list[str]) -> Graph:
         raise SystemExit(f"error: cannot read {path}: {exc}") from None
     if not isinstance(data, dict) or "nodes" not in data:
         raise SystemExit(f"error: {path} is not a Graphify graph (no nodes)")
-    return Graph(data, DEFAULT_TEST_PATTERNS + tuple(extra_patterns))
+    return Graph(data, DEFAULT_TEST_PATTERNS + tuple(extra_patterns), include_docs)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -602,7 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "affected-tests" and not args.paths and not args.symbol:
         print("error: give changed paths, --symbol names, or both", file=sys.stderr)
         return 2
-    graph = load_graph(args.graph, args.test_pattern)
+    graph = load_graph(args.graph, args.test_pattern, args.include_docs)
     result = {"command": args.command, "graph": str(args.graph), **args.func(graph, args)}
     json.dump(result, sys.stdout, indent=2, ensure_ascii=False)
     sys.stdout.write("\n")
