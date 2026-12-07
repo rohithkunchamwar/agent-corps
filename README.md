@@ -101,7 +101,7 @@ flowchart TB
 | `corps-pm-consolidate` | The Product Manager. Reads the intake notes and the project profile, raises conflicts between sources, checks what else in the product the feature affects (business rules, shared data, screens, permissions, APIs, notifications, reports, existing data, other unfinished features, branches and pull requests on the same code), draws flows and low-fidelity mockups, asks all its questions in one batch, writes the spec with BMad's epic template (or a bug report for bugs, with a reproduction), and stops for your approval. |
 | `corps-intake` | Turns everything you have about a feature or bug into cited notes for the Product Manager. Converts Word (`.docx`, comments and tracked changes included), PowerPoint (`.pptx`, speaker notes included), PDF, Excel/CSV, HTML, email (`.eml` and Outlook `.msg`, attachments included), Teams/Zoom transcripts (`.vtt`, `.srt`), images, plain text and links. Scans for secrets and personal data first. |
 
-Run `corps-codebase-intel` once per project before the first feature, then again whenever you like: it only redoes what changed. Each feature then goes through `corps-intake` and `corps-pm-consolidate`. After your approval, the next step is BMad's Architect (`bmad-agent-architect`) until Agent Corps' own architecture stage arrives in Phase 5.
+Run `corps-codebase-intel` once per project before the first feature, then again whenever you like: it only redoes what changed. Each feature then starts with `corps-pm-consolidate`, which asks for the details first and runs `corps-intake` only on material you hand over. After your approval, the next step is BMad's Architect (`bmad-agent-architect`) until Agent Corps' own architecture stage arrives in Phase 5.
 
 ### How intake works
 
@@ -213,7 +213,7 @@ flowchart LR
 
 ## Use it: feature intake
 
-Start intake by naming the skill and giving it the material: file paths, folders, pasted text or links.
+Usually the Product Manager stage starts intake for you once you hand it material. You can also start intake yourself by naming the skill and giving it the material: file paths, folders, pasted text or links. It works only on what you give it; with nothing given, it asks.
 
 ```text
 /corps-intake saved-carts: here are the kickoff transcript, the requirements doc and the client email
@@ -233,11 +233,13 @@ Run it again with the same slug to add more sources to the same feature later.
 
 ## Use it: the Product Manager
 
-After intake, run:
+Run:
 
 ```text
 /corps-pm-consolidate saved-carts
 ```
+
+Before it reads any code or starts anything, it asks whether this is a feature or a bug and for its details (for a feature: what it should do, for whom and why; for a bug: what happened, what you expected and how to make it happen), and whether you have documents, transcripts, emails, slides, screenshots, logs, a folder or links about it. If you hand some over, it runs intake on exactly those; if you only describe it in chat, it saves your words as `request.md` and works from them. Intake never runs by itself.
 
 Or ask: *"write the spec for this feature"*, *"what does this feature affect?"*, *"triage this bug report"*.
 

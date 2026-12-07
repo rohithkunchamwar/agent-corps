@@ -7,7 +7,17 @@ related: [corps-intake/intake, corps-codebase-intel/codebase-intel]
 
 # Product package and approval with corps-pm-consolidate
 
-`corps-pm-consolidate` is the Product Manager stage of Agent Corps. It reads a feature's intake notes and the project profile, and produces a package you approve before any design starts.
+`corps-pm-consolidate` is the Product Manager stage of Agent Corps. It reads a feature's request and the project profile, and produces a package you approve before any design starts.
+
+## It asks first
+
+Before it reads any code or starts anything else, it asks whether this is a feature or a bug, and for its details:
+
+- for a feature: the behavior you want, who it serves, and the reason;
+- for a bug: what went wrong, the result you expected, and the steps that trigger it;
+- for both: any documents, transcripts, emails, slides, screenshots, logs, a folder or links about it.
+
+Intake (`corps-intake`) runs only on material you hand over; it never runs by itself or goes looking for files. If you just describe it in chat, your words are saved as `request.md` and used as they are.
 
 ## What it produces
 

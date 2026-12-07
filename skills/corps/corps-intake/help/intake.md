@@ -19,6 +19,8 @@ Everything lands in `<features_folder>/<slug>/intake/`:
 
 Running intake again with the same slug adds the new sources to that feature and rebuilds the index.
 
+Intake only works on material you hand over (files, folders, links, pasted text). It never searches your project or computer for sources, and the Product Manager stage never starts it without your material.
+
 ## Privacy
 
 Converted sources are scanned for secrets and personal data (keys, emails, phone numbers) before any note is written. The `redaction` setting decides what happens: `ask` (default) shows the masked findings and asks which files to redact, `apply` redacts without asking, `off` skips the scan. Headless runs treat `ask` as `apply`.

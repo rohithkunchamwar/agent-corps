@@ -34,7 +34,7 @@ Each finding is a row of the impact matrix with evidence: a source citation, a `
 
 Run `uv run "{skill-root}/scripts/inflight_scan.py" --root "{project-root}" --features "{workflow.features_folder}" --feature <slug> --touch <each touchpoint path> --name <each affected feature, as its feature-map heading reads>`. It compares other features, unmerged branches, uncommitted changes in this checkout (`working_tree`) and open pull requests. For each overlapping feature, branch or pull request, record what it changes and which should land first under `## In-flight work`; a real collision is also a row of the matrix, owned by whoever leads that work.
 
-A feature listed under `unknown` has no impact file yet, so the scan cannot compare it: read its intake notes and judge the overlap yourself. Name what the scan could not check (no git, `gh` missing), since silence there would read as "none".
+A feature listed under `unknown` has no impact file yet, so the scan cannot compare it: read its intake notes or `request.md` and judge the overlap yourself. Name what the scan could not check (no git, `gh` missing), since silence there would read as "none".
 
 ## Severity
 

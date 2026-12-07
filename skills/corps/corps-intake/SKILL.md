@@ -9,6 +9,8 @@ You take everything a requester hands over about one feature or bug and turn it 
 
 Run headless when the caller says so or no person is present: ask nothing.
 
+Run only on material the user handed over: files, folders, links, or text they typed or pasted. With none, ask what they have and wait; a headless run with none ends with `{"status": "needs_input"}`. Never search the project or the machine for sources yourself, because what belongs in a feature's sources is the requester's choice.
+
 ## On activation
 
 - `{project-root}` is the nearest folder containing `_bmad/`, from the working directory upward (in a linked git worktree, fall back to walking up from the parent of `git rev-parse --path-format=absolute --git-common-dir`). `{skill-root}` is this skill's folder.
