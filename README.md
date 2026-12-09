@@ -32,54 +32,37 @@ Agent Corps is a community module built on [BMad Method](https://github.com/bmad
 Three layers work together:
 - **Intake** turns raw material into cited notes.
 - **Project intelligence** is built once per project and kept current.
-- **The feature pipeline** runs once per feature, with each stage handing a file to the next.
+- **The feature pipeline** runs once per feature, in three stages (Define, Design, Build), with each stage handing a file to the next.
 
 Solid boxes are available now. Dashed boxes are planned.
 
 ```mermaid
-flowchart TB
-  subgraph IN["1 · Intake (available)"]
-    SRC["Typed notes · transcripts · Word · email · slides · PDF · spreadsheets"]
-    CONV["Convert to text<br/>keeps slide numbers, timestamps, email headers"]
-    SCAN["Secret and personal-data scan<br/>asks before redacting"]
-    ING["bmad-ingest<br/>one cited note per source"]
-    SRC --> CONV --> SCAN --> ING
+flowchart LR
+  subgraph INPUTS["What the crew starts from"]
+    direction TB
+    IN["Intake · per feature<br/>docs, transcripts, email → cited notes"]
+    G["Project intelligence · built once<br/>code graph + project profile"]
+    HR["House rules<br/>CLAUDE.md · AGENTS.md · Cursor · CI"]
+    IN ~~~ G ~~~ HR
   end
-
-  subgraph INTEL["2 · Project intelligence (available): built once, updated incrementally"]
-    G["Code knowledge graph<br/>(Graphify, parsed locally)"]
-    Q["Graph queries<br/>callers · implementations · affected tests<br/>similar names · hotspots"]
-    P["Project profile<br/>feature map · reuse catalog · UI system<br/>patterns · test inventory · hotspots"]
-    HR["House rules<br/>CLAUDE.md · AGENTS.md · Copilot · Cursor<br/>Antigravity · your own skills · linters and CI"]
-    G --> Q --> P
-  end
-
-  subgraph PIPE["3 · Feature pipeline (PM and approval available; the rest planned)"]
-    PM["Product Manager<br/>consolidate · conflicts with other features<br/>flows + mockups · clarifying questions"]
+  subgraph DEFINE["Define · available"]
+    direction TB
+    PM["Product Manager<br/>spec · flows · mockups · impacts"]
     AP{"Your approval"}
-    T["Triage<br/>small · UI · cross-cutting"]
-    A["Architect"]
-    AR["Architecture reviewer"]
-    UX["UX/UI designer<br/>when needed"]
-    DEV["Senior developer"]
-    REV["Senior code reviewer"]
-    QA["Tester"]
-    CM{"Commit?<br/>you decide"}
-    PM --> AP --> T --> A --> AR --> UX --> DEV --> REV --> QA --> CM
-    AP -. changes requested .-> PM
+    PM --> AP
+    AP -. changes .-> PM
+  end
+  subgraph DESIGN["Design · planned"]
+    direction TB
+    T["Triage<br/>small · UI · cross-cutting"] --> A["Architect"] --> AR["Architecture reviewer"] --> UX["UX/UI designer<br/>when needed"]
+  end
+  subgraph BUILD["Build · planned"]
+    direction TB
+    DEV["Senior developer"] --> REV["Code reviewer"] --> QA["Tester"] --> CM{"Commit?<br/>you decide"}
     REV -. fixes .-> DEV
     QA -. defects .-> DEV
   end
-
-  ING --> PM
-  P --> PM
-  P --> A
-  P --> DEV
-  HR --> PM
-  HR --> DEV
-  HR --> REV
-  CM -. after merge .-> G
-
+  INPUTS --> DEFINE --> DESIGN --> BUILD
   classDef planned stroke-dasharray: 5 5
   class T,A,AR,UX,DEV,REV,QA,CM planned
 ```
