@@ -262,6 +262,30 @@ def test_render_output_frontmatter_round_trips_through_frontmatter_module():
     assert body == "\nBody\n"
 
 
+class _PdfText(str):
+    """Stands in for pypdf's TextStringObject, a str subclass the YAML dumper cannot represent."""
+
+
+class _PdfBytes(bytes):
+    """Stands in for pypdf's ByteStringObject."""
+
+
+def test_plain_text_turns_pdf_metadata_strings_into_plain_str():
+    title = cs.plain_text(_PdfText("  Refund policy "))
+    assert title == "Refund policy" and type(title) is str
+    assert cs.plain_text(_PdfBytes(b"Price list")) == "Price list"
+    assert cs.plain_text(_PdfText("   ")) is None and cs.plain_text(None) is None
+
+
+def test_render_output_dumps_a_pdf_metadata_title(tmp_path):
+    doc = cs.Doc("body\n", title=cs.plain_text(_PdfText("Refund policy")))
+    text = cs.render_output(
+        doc, title=doc.title, source=tmp_path / "spec.pdf", kind="pdf", sha="0" * 64, today="2026-12-12", extra={}
+    )
+    front, _ = cs.frontmatter.split(text)
+    assert cs.frontmatter.load(front)["title"] == "Refund policy"
+
+
 def test_run_converts_text_and_transcripts_without_third_party_libraries(tmp_path):
     src = tmp_path / "in"
     src.mkdir()

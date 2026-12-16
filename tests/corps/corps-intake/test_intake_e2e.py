@@ -169,7 +169,8 @@ def test_transcripts_merge_speakers(converted):
 
 def test_pdf_xlsx_csv_html_and_image(converted):
     _, _, out, _, result = converted
-    assert "## Page 1\n\nRefunds within 30 days" in _fields(out / "spec.md")[1]
+    pdf_fields, pdf_body = _fields(out / "spec.md")
+    assert pdf_fields["title"] == "Refund policy" and "## Page 1\n\nRefunds within 30 days" in pdf_body
     xlsx = _fields(out / "budget.md")[1]
     assert "## Sheet: Budget" in xlsx and "| Row | Item | Cost |" in xlsx and "| 4 | Build | 3400 |" in xlsx
     assert "| 2 | Ana | PM |" in _fields(out / "notes.md")[1]

@@ -740,6 +740,18 @@ def pptx_doc(path: Path) -> Doc:
 # --- PDF, spreadsheets, HTML, text --------------------------------------------------------------
 
 
+def plain_text(value: object) -> str | None:
+    """A metadata value as a plain, stripped str, or None when empty.
+
+    pypdf returns str and bytes subclasses, which the YAML dumper cannot represent.
+    """
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", errors="replace")
+    return str(value).strip() or None
+
+
 def pdf_doc(path: Path) -> Doc:
     from pypdf import PdfReader
 
@@ -758,9 +770,12 @@ def pdf_doc(path: Path) -> Doc:
     elif empty:
         warnings.append(f"no extractable text on page(s): {', '.join(map(str, empty))}")
     meta = reader.metadata
-    title = meta.title if meta and meta.title else None
-    created = None
+    title = created = None
     if meta:
+        try:
+            title = plain_text(meta.title)
+        except (ValueError, TypeError):
+            title = None
         try:
             created = meta.creation_date
         except (ValueError, TypeError):

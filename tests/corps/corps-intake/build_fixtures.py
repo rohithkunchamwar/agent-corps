@@ -110,7 +110,7 @@ def build_xlsx(path: Path) -> None:
 
 
 def build_pdf(path: Path) -> None:
-    """A one-page PDF with a line of text, xref offsets computed by hand."""
+    """A one-page PDF with a line of text and an Info title, xref offsets computed by hand."""
     stream = b"BT /F1 12 Tf 72 720 Td (Refunds within 30 days) Tj ET"
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
@@ -119,6 +119,7 @@ def build_pdf(path: Path) -> None:
         b"/Resources << /Font << /F1 5 0 R >> >> >>",
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Title (Refund policy) >>",
     ]
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
@@ -128,7 +129,7 @@ def build_pdf(path: Path) -> None:
     xref = len(out)
     out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1)
     out += b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
-    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
+    out += b"trailer\n<< /Size %d /Root 1 0 R /Info 6 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objects) + 1, xref)
     path.write_bytes(bytes(out))
 
 
