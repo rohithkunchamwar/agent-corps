@@ -2,7 +2,7 @@
 title: "Product package and approval with corps-pm-consolidate"
 when: "Spec, product impact, flows, mockups, questions, approval"
 tags: [corps, pm, spec, impact, flows, mockups, bug, approval]
-related: [corps-intake/intake, corps-codebase-intel/codebase-intel]
+related: [corps-intake/intake, corps-codebase-intel/codebase-intel, corps-build/build]
 ---
 
 # Product package and approval with corps-pm-consolidate
@@ -48,4 +48,4 @@ Change these through `bmad-customize`:
 
 ## What comes next
 
-Once you approve, the Architect (`bmad-agent-architect`) designs from the package.
+Once you approve, the Architect (`bmad-agent-architect`) designs from the package and writes to the feature's `architecture/` folder. When that design is final, `corps-build` turns the spec's stories into tickets and builds and reviews each one in its own subagent, asking you before anything is committed.

@@ -1,0 +1,13 @@
+[skill]
+bmod = "bmod-corps"
+source = "github:rohithkunchamwar/agent-corps/skills/corps"
+scripts = ["scripts/overrides_status.py"]
+required_skills = [
+  { skill = "bmad-customize", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+]
+
+[skill.help]
+phase = "anytime"
+when = "Install or check Agent Corps' overrides of BMad skills"
+not_when = "Changing one setting of a single skill (bmad-customize)"
+writes = "_bmad/custom/ (through bmad-customize)"

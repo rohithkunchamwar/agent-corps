@@ -1,0 +1,36 @@
+# DO NOT EDIT -- overwritten on every update.
+#
+# Customization surface for corps-build.
+# Team overrides:     {project-root}/_bmad/custom/corps-build.toml
+# Personal overrides: {project-root}/_bmad/custom/corps-build.user.toml
+#
+# Merge rules: scalars override, arrays append, tables merge key by key,
+# arrays of tables merge by `code` or `id`.
+
+[workflow]
+
+# Instructions run after config is loaded, before the persistent facts.
+activation_steps_prepend = []
+
+# Instructions run after activation, before the work begins.
+activation_steps_append = []
+
+# Standing context for the whole run: literal sentences, or `file:` paths and
+# globs under {project-root} whose contents are loaded as facts.
+persistent_facts = []
+
+# Run after the last story is built, reviewed and its commit decided. A string
+# or an array of strings; empty for none.
+on_complete = ""
+
+# Where each feature's folder lives. Keep it equal to corps-pm-consolidate's
+# features_folder.
+features_folder = "{output_folder}/corps/features"
+
+# Where the project profile lives. Keep it equal to corps-codebase-intel's
+# profile_folder.
+profile_folder = "{output_folder}/corps/profile"
+
+# Review-and-fix rounds per story before the user decides what to do with the
+# findings still open. Lower it to be asked sooner.
+fix_rounds = 3

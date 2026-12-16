@@ -1,6 +1,7 @@
 [skill]
 bmod = "bmod-corps"
 source = "github:rohithkunchamwar/agent-corps/skills/corps"
+scripts = ["scripts/pm_gate.py", "scripts/frontmatter.py"]
 required_skills = [
   { skill = "bmad-facilitate", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
 ]
@@ -8,6 +9,7 @@ recommended_skills = [
   "corps-intake",
   "corps-codebase-intel",
   { skill = "bmad-agent-architect", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  "corps-build",
 ]
 
 [skill.help]

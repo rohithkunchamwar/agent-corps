@@ -1,0 +1,21 @@
+[skill]
+bmod = "bmod-corps"
+source = "github:rohithkunchamwar/agent-corps/skills/corps"
+required_skills = [
+  { skill = "bmad-agent-po", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-build", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-build-auto", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+  { skill = "bmad-code-review", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+]
+recommended_skills = [
+  "corps-setup",
+  "corps-pm-consolidate",
+  { skill = "bmad-agent-architect", source = "github:bmad-code-org/BMAD-METHOD/skills/method" },
+]
+
+[skill.help]
+phase = "implement"
+when = "An approved package and final architecture to tickets, built and reviewed story by story"
+not_when = "A single change with no approved Agent Corps package (bmad-build)"
+writes = "{output_folder}/corps/features/<slug>/build.md"
+after = ["corps-pm-consolidate", "bmad-agent-architect"]

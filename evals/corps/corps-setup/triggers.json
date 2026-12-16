@@ -1,0 +1,50 @@
+[
+  {
+    "query": "set up agent corps in this project",
+    "should_trigger": true
+  },
+  {
+    "query": "corps setup",
+    "should_trigger": true
+  },
+  {
+    "query": "check the corps setup, are the overrides installed?",
+    "should_trigger": true
+  },
+  {
+    "query": "wire the corps overrides into bmad",
+    "should_trigger": true
+  },
+  {
+    "query": "corps-build says the overrides are missing, install them",
+    "should_trigger": true
+  },
+  {
+    "query": "agent corps keeps letting bmad-build commit on its own, fix the corps wiring",
+    "should_trigger": true
+  },
+  {
+    "query": "install bmad in this project",
+    "should_trigger": false
+  },
+  {
+    "query": "customize corps-intake: set redaction to apply",
+    "should_trigger": false
+  },
+  {
+    "query": "map this codebase",
+    "should_trigger": false
+  },
+  {
+    "query": "set up eslint and prettier",
+    "should_trigger": false
+  },
+  {
+    "query": "build the saved-carts feature",
+    "should_trigger": false
+  },
+  {
+    "query": "uninstall the corps module",
+    "should_trigger": false
+  }
+]

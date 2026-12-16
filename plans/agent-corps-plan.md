@@ -452,6 +452,7 @@ skills/corps/
   corps-agent-arch-reviewer/    independent architecture reviewer
   corps-agent-code-reviewer/    senior code reviewer + 4 lenses + test-quality check
   corps-agent-tester/           traceability, regression, baseline, coverage, QA report
+  corps-build/                  build route: story tickets, one subagent per story, independent review, commit question
   corps-feature/                orchestrator: triage, stages, state.json, checkpoints
   corps-setup/                  one-time project onboarding: house rules, profile, graph, _bmad/custom overrides, git-ignore, refresh hook; remove
 evals/corps/…                   trigger + behavior evals per skill
@@ -471,7 +472,7 @@ BMad's skills are never copied here; they're dependencies (D3). A BMad checkout 
 | 3. PM consolidation + product impact ✅ (built; not yet run with a live requester) | `corps-pm-consolidate`, product-mode impact analysis, in-flight work scan, flows and mockups, bug path, John override | Sample sources plus a planted conflict with an existing feature and an in-flight branch produce one spec, a `product-impact.md` that flags both, flows and wireframes, and one batch of questions; a sample bug is reproduced as a failing test |
 | 4. Standards pack | Core sections + 1–2 stack packs | Architect cites sections; leanness check passes |
 | 5. Impact, architecture, UX | Impact analyst, Architecture Reviewer, Winston and Sally overrides | Lane-L sample produces design + approved review |
-| 6. Dev, review, test | Senior Developer override, Code Reviewer + lenses, Tester | Catches planted duplicate, breaking change, UI-token violation and missing test |
+| 6. Dev, review, test (build route ✅ in v0.4.0) | `corps-build` route and `corps-setup`'s first override (see `reuse-design-build-review-plan.md` 6.0); Senior Developer override, Code Reviewer + lenses, Tester | Catches planted duplicate, breaking change, UI-token violation and missing test |
 | 7. Orchestrator | `corps-feature`: triage, handoff contracts, approval gate with hash, change control, commit ask, `state.json`, checkpoints, resume | One feature per lane runs end to end and resumes after a pause |
 | 8. Learning loop + metrics | Post-merge updates, pitfalls, per-feature metrics | Catalog and test inventory grow after a merge; cost report produced |
 | 9. Greenfield path | Profile-as-intended-standards | New project bootstraps and runs the same pipeline |

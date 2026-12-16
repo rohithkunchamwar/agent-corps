@@ -1,0 +1,58 @@
+[
+  {
+    "query": "the architecture for saved-carts is final, build the feature",
+    "should_trigger": true
+  },
+  {
+    "query": "start the build for sk-technologies-website, story S1 first",
+    "should_trigger": true
+  },
+  {
+    "query": "resume the build, S1 is reviewed and I committed it",
+    "should_trigger": true
+  },
+  {
+    "query": "corps build",
+    "should_trigger": true
+  },
+  {
+    "query": "the spec is approved and Winston finished the arch spine, what's next? turn the stories into tickets and get them built",
+    "should_trigger": true
+  },
+  {
+    "query": "build story S2 of the approved catalogue feature in its own subagent",
+    "should_trigger": true
+  },
+  {
+    "query": "we're done designing, implement the approved feature story by story with code review",
+    "should_trigger": true
+  },
+  {
+    "query": "fix the typo in the footer component",
+    "should_trigger": false
+  },
+  {
+    "query": "write the spec for the enquiry form",
+    "should_trigger": false
+  },
+  {
+    "query": "review this pull request",
+    "should_trigger": false
+  },
+  {
+    "query": "design the architecture for saved carts",
+    "should_trigger": false
+  },
+  {
+    "query": "run npm run build and tell me why it fails",
+    "should_trigger": false
+  },
+  {
+    "query": "split this epic into stories",
+    "should_trigger": false
+  },
+  {
+    "query": "commit my changes",
+    "should_trigger": false
+  }
+]

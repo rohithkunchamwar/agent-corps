@@ -1,8 +1,8 @@
 [bmod]
 code = "corps"
-version = "0.3.0"
+version = "0.4.0"
 update_source = "github:rohithkunchamwar/agent-corps/skills/corps"
-skills = ["corps-codebase-intel", "corps-intake", "corps-pm-consolidate"]
+skills = ["corps-build", "corps-codebase-intel", "corps-intake", "corps-pm-consolidate", "corps-setup"]
 required_skills = [
   { skill = "bmad", version = "7.0.0", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
   { skill = "bmad-ingest", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
@@ -12,5 +12,5 @@ pre_install_message = ""
 post_install_message = '''
 Agent Corps is ready: a feature crew, built on BMad Method, that takes each feature from raw requests to tested code.
 
-Next steps: run `corps-codebase-intel` once to map the codebase and your existing AI and tooling rules into a project profile, then `corps-intake` with whatever describes the feature (typed notes, transcripts, Word documents, emails, slides) to turn it into cited notes, and `corps-pm-consolidate` to turn those into a product package you approve.
+Next steps: run `corps-setup` once to install Agent Corps' overrides of BMad skills, and `corps-codebase-intel` to map the codebase and your existing AI and tooling rules into a project profile. For each feature, `corps-pm-consolidate` asks for the request and turns it into a product package you approve (running `corps-intake` on any documents you hand over), BMad's Architect designs it, and `corps-build` turns its stories into tickets and builds and reviews each one, asking before any commit.
 '''

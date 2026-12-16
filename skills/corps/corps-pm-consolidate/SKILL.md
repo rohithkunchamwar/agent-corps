@@ -63,7 +63,11 @@ Write each file from its template in `{skill-root}/assets/`. Their frontmatter a
    Record non-functional areas you checked that need no question under `## Checked, nothing to ask`, so a reviewer sees they were not skipped.
 
    Put the questions to the user in one numbered batch, with the flows and mockups to confirm alongside, because a drip of single questions costs the requester far more time than one sitting. Record each answer with who gave it and when, and ask a second round only for gaps the answers opened. Once the requester confirms the flows and mockups, set `flows.md` to `status: confirmed` with `confirmed_by` and `confirmed_on`.
-5. **Reproduce a bug.** For a bug: run the existing test that should catch it, or write a new failing test where `test-inventory.md` says tests of that kind live (in the module's existing test file when it has one), or follow the steps by hand. Use a subagent when your host has them and you are not one, so the test run's output stays out of your context. Keep the outcome for the spec: reproduced, not reproduced (with what was tried) or needs access (with what is missing), with the test's path and failure output. Leave the test uncommitted, and name any other file the run created (a lockfile, a virtual environment) so the user can keep or delete it.
+5. **Reproduce a bug.** For a bug: run the existing test that should catch it, or write a new failing test where `test-inventory.md` says tests of that kind live (in the module's existing test file when it has one), or follow the steps by hand.
+
+   Run the reproduction in a fresh subagent when your host has them and you are not one (its own chat where the host shows subagents that way), so the test run's output stays out of your context. A user's "stop the subagents" stops the ones running then, not later ones.
+
+   Keep the outcome for the spec: reproduced, not reproduced (with what was tried) or needs access (with what is missing), with the test's path and failure output. Leave the test uncommitted, and name any other file the run created (a lockfile, a virtual environment) so the user can keep or delete it.
 6. **Write the spec.** Invoke the `bmad-facilitate` skill with intent `create`, template `prd-epic` for a feature or `bug-report` for a bug (both are found among the installed modules' templates; `bug-report` ships with Agent Corps), and output `{pm}/spec.md`. With a person present, run it in mode `fast`; on a headless run, call it headless.
 
    Ask for review depth `Standard`, or `Thorough` when `product-impact.md` has a high row, since a change that overrides another feature's rule deserves the closer review. Pass as inputs the request, `decisions.md`, `product-impact.md`, `flows.md`, the house rules and, for a bug, the reproduction outcome, and say:
@@ -92,7 +96,12 @@ When more than a moment has passed since the gate's last run, rerun the scan and
 
 ## Finish
 
-Tell the user where the package is, what was decided, what is still open, and the approval state. Once approved, the next stage is architecture: offer to invoke the `bmad-agent-architect` skill with `{pm}`. Then run `{workflow.on_complete}`.
+Tell the user where the package is, what was decided, what is still open, and the approval state. Once approved, name the route ahead, each stage starting in a fresh chat:
+
+1. **Architecture:** the `bmad-agent-architect` skill designs from `{pm}` and writes to `{feature}/architecture/`, until its document is `final`.
+2. **Build:** the `corps-build` skill turns the spec's stories into tickets, builds and reviews each in its own subagent, and asks before any commit.
+
+Offer to invoke the first stage not yet done. Then run `{workflow.on_complete}`.
 
 A headless run ends with one JSON object holding:
 - `status`: `needs_input` when there was no request, which leaves out every field but `feature`; otherwise `done`;
